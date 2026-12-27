@@ -1,27 +1,37 @@
 
-name: Fahim Telegram Bot
+name: Fahim HTML to APK Builder
 
 on:
   workflow_dispatch:
 
 jobs:
-  run-bot:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 30
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Install requirements
+      - name: Install Python packages
         run: pip install -r requirements.txt
 
-      - name: Start Telegram Bot
-        env:
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-        run: python bot.py
+      - name: Check project files
+        run: |
+          test -f bot.py
+          test -f requirements.txt
+          echo "Project files found"
